@@ -85,7 +85,7 @@ const UserDashboard = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-6">Welcome, {user.firstName}!</h1>
+        <h1 className="text-3xl font-bold mb-6">Welcome, {user.name}!</h1>
         
         <Tabs defaultValue="orders" className="w-full">
           <TabsList className="grid w-full max-w-md grid-cols-2">

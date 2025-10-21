@@ -4,9 +4,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Trash2, Plus, Pencil } from "lucide-react";
 
@@ -33,12 +45,12 @@ export const getServiceCategories = (): ServiceCategory[] => {
   if (stored) {
     return JSON.parse(stored);
   }
-  
+
   const initialCategories: ServiceCategory[] = [
     { id: "makeup", name: "Make-up Services", icon: "Sparkles" },
     { id: "hair", name: "Hair Styling Services", icon: "Scissors" },
   ];
-  
+
   localStorage.setItem(CATEGORIES_KEY, JSON.stringify(initialCategories));
   return initialCategories;
 };
@@ -52,7 +64,7 @@ export const getBookingServices = (): BookingService[] => {
   if (stored) {
     return JSON.parse(stored);
   }
-  
+
   // Initial default services with updated prices
   const initialServices: BookingService[] = [
     {
@@ -104,7 +116,7 @@ export const getBookingServices = (): BookingService[] => {
       price: 100,
     },
   ];
-  
+
   localStorage.setItem(STORAGE_KEY, JSON.stringify(initialServices));
   return initialServices;
 };
@@ -114,8 +126,12 @@ const saveBookingServices = (services: BookingService[]) => {
 };
 
 const ServicesAdmin = () => {
-  const [services, setServices] = useState<BookingService[]>(getBookingServices());
-  const [categories, setCategories] = useState<ServiceCategory[]>(getServiceCategories());
+  const [services, setServices] = useState<BookingService[]>(
+    getBookingServices()
+  );
+  const [categories, setCategories] = useState<ServiceCategory[]>(
+    getServiceCategories()
+  );
   const [newService, setNewService] = useState({
     title: "",
     description: "",
@@ -126,16 +142,18 @@ const ServicesAdmin = () => {
     name: "",
     icon: "Star",
   });
-  const [editingService, setEditingService] = useState<BookingService | null>(null);
+  const [editingService, setEditingService] = useState<BookingService | null>(
+    null
+  );
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
 
   const generatePath = (title: string): string => {
-    return `/book/${title.toLowerCase().replace(/\s+/g, '-')}`;
+    return `/book/${title.toLowerCase().replace(/\s+/g, "-")}`;
   };
 
   const generateId = (title: string): string => {
-    return title.toLowerCase().replace(/\s+/g, '-');
+    return title.toLowerCase().replace(/\s+/g, "-");
   };
 
   const handleAddCategory = () => {
@@ -162,20 +180,29 @@ const ServicesAdmin = () => {
 
   const handleDeleteCategory = (categoryId: string) => {
     // Check if any services use this category
-    const servicesInCategory = services.filter(s => s.category === categoryId);
+    const servicesInCategory = services.filter(
+      (s) => s.category === categoryId
+    );
     if (servicesInCategory.length > 0) {
-      toast.error(`Cannot delete category with ${servicesInCategory.length} active services`);
+      toast.error(
+        `Cannot delete category with ${servicesInCategory.length} active services`
+      );
       return;
     }
 
-    const updatedCategories = categories.filter(cat => cat.id !== categoryId);
+    const updatedCategories = categories.filter((cat) => cat.id !== categoryId);
     setCategories(updatedCategories);
     saveServiceCategories(updatedCategories);
     toast.success("Category deleted successfully!");
   };
 
   const handleAddService = () => {
-    if (!newService.title || !newService.description || !newService.category || !newService.price) {
+    if (
+      !newService.title ||
+      !newService.description ||
+      !newService.category ||
+      !newService.price
+    ) {
       toast.error("Please fill in all fields");
       return;
     }
@@ -204,7 +231,7 @@ const ServicesAdmin = () => {
   };
 
   const handleDeleteService = (id: string) => {
-    const updatedServices = services.filter(service => service.id !== id);
+    const updatedServices = services.filter((service) => service.id !== id);
     setServices(updatedServices);
     saveBookingServices(updatedServices);
     toast.success("Service deleted successfully!");
@@ -216,16 +243,23 @@ const ServicesAdmin = () => {
   };
 
   const handleUpdateService = () => {
-    if (!editingService || !editingService.title || !editingService.description || !editingService.price) {
+    if (
+      !editingService ||
+      !editingService.title ||
+      !editingService.description ||
+      !editingService.price
+    ) {
       toast.error("Please fill in all fields");
       return;
     }
 
-    const updatedServices = services.map(service => 
-      service.id === editingService.id ? {
-        ...editingService,
-        path: generatePath(editingService.title),
-      } : service
+    const updatedServices = services.map((service) =>
+      service.id === editingService.id
+        ? {
+            ...editingService,
+            path: generatePath(editingService.title),
+          }
+        : service
     );
     setServices(updatedServices);
     saveBookingServices(updatedServices);
@@ -235,7 +269,7 @@ const ServicesAdmin = () => {
   };
 
   const getServicesByCategory = (categoryId: string) => {
-    return services.filter(s => s.category === categoryId);
+    return services.filter((s) => s.category === categoryId);
   };
 
   return (
@@ -245,8 +279,8 @@ const ServicesAdmin = () => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle>Service Categories</CardTitle>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="sm"
               onClick={() => setShowCategoryForm(!showCategoryForm)}
             >
@@ -266,7 +300,9 @@ const ServicesAdmin = () => {
                       id="category-name"
                       placeholder="e.g., Spa Services"
                       value={newCategory.name}
-                      onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
+                      onChange={(e) =>
+                        setNewCategory({ ...newCategory, name: e.target.value })
+                      }
                     />
                   </div>
                   <div className="space-y-2">
@@ -275,7 +311,9 @@ const ServicesAdmin = () => {
                       id="category-icon"
                       placeholder="e.g., Star, Heart, Flower"
                       value={newCategory.icon}
-                      onChange={(e) => setNewCategory({ ...newCategory, icon: e.target.value })}
+                      onChange={(e) =>
+                        setNewCategory({ ...newCategory, icon: e.target.value })
+                      }
                     />
                   </div>
                 </div>
@@ -284,7 +322,11 @@ const ServicesAdmin = () => {
                     <Plus className="w-4 h-4 mr-2" />
                     Add Category
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => setShowCategoryForm(false)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowCategoryForm(false)}
+                  >
                     Cancel
                   </Button>
                 </div>
@@ -334,7 +376,9 @@ const ServicesAdmin = () => {
                 id="service-title"
                 placeholder="e.g., Bridal Makeup"
                 value={newService.title}
-                onChange={(e) => setNewService({ ...newService, title: e.target.value })}
+                onChange={(e) =>
+                  setNewService({ ...newService, title: e.target.value })
+                }
               />
             </div>
 
@@ -342,7 +386,9 @@ const ServicesAdmin = () => {
               <Label htmlFor="service-category">Category</Label>
               <Select
                 value={newService.category}
-                onValueChange={(value) => setNewService({ ...newService, category: value })}
+                onValueChange={(value) =>
+                  setNewService({ ...newService, category: value })
+                }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select category" />
@@ -366,7 +412,12 @@ const ServicesAdmin = () => {
                 step="1"
                 placeholder="e.g., 100"
                 value={newService.price || ""}
-                onChange={(e) => setNewService({ ...newService, price: Number(e.target.value) })}
+                onChange={(e) =>
+                  setNewService({
+                    ...newService,
+                    price: Number(e.target.value),
+                  })
+                }
               />
             </div>
           </div>
@@ -377,7 +428,9 @@ const ServicesAdmin = () => {
               id="service-description"
               placeholder="Brief description of the service..."
               value={newService.description}
-              onChange={(e) => setNewService({ ...newService, description: e.target.value })}
+              onChange={(e) =>
+                setNewService({ ...newService, description: e.target.value })
+              }
               rows={2}
             />
           </div>
@@ -392,16 +445,19 @@ const ServicesAdmin = () => {
       {/* Services by Category */}
       {categories.map((category) => {
         const categoryServices = getServicesByCategory(category.id);
-        
+
         return (
           <Card key={category.id}>
             <CardHeader>
-              <CardTitle>{category.name} ({categoryServices.length})</CardTitle>
+              <CardTitle>
+                {category.name} ({categoryServices.length})
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {categoryServices.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">
-                  No services in this category yet. Add your first service above.
+                  No services in this category yet. Add your first service
+                  above.
                 </p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -410,12 +466,21 @@ const ServicesAdmin = () => {
                       <CardContent className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1">
-                            <h3 className="font-bold text-sm mb-1">{service.title}</h3>
-                            <p className="text-xs text-muted-foreground">{service.description}</p>
-                            <p className="text-lg font-bold text-primary mt-2">£{service.price}</p>
+                            <h3 className="font-bold text-sm mb-1">
+                              {service.title}
+                            </h3>
+                            <p className="text-xs text-muted-foreground">
+                              {service.description}
+                            </p>
+                            <p className="text-lg font-bold text-primary mt-2">
+                              £{service.price}
+                            </p>
                           </div>
                           <Badge variant="secondary" className="shrink-0">
-                            {categories.find(c => c.id === service.category)?.name}
+                            {
+                              categories.find((c) => c.id === service.category)
+                                ?.name
+                            }
                           </Badge>
                         </div>
                         <div className="flex gap-2">
@@ -457,7 +522,7 @@ const ServicesAdmin = () => {
               Update the details for this booking service
             </DialogDescription>
           </DialogHeader>
-          
+
           {editingService && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -466,7 +531,12 @@ const ServicesAdmin = () => {
                   <Input
                     id="edit-title"
                     value={editingService.title}
-                    onChange={(e) => setEditingService({ ...editingService, title: e.target.value })}
+                    onChange={(e) =>
+                      setEditingService({
+                        ...editingService,
+                        title: e.target.value,
+                      })
+                    }
                   />
                 </div>
 
@@ -474,7 +544,9 @@ const ServicesAdmin = () => {
                   <Label htmlFor="edit-category">Category</Label>
                   <Select
                     value={editingService.category}
-                    onValueChange={(value) => setEditingService({ ...editingService, category: value })}
+                    onValueChange={(value) =>
+                      setEditingService({ ...editingService, category: value })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -497,7 +569,12 @@ const ServicesAdmin = () => {
                     min="0"
                     step="1"
                     value={editingService.price || ""}
-                    onChange={(e) => setEditingService({ ...editingService, price: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditingService({
+                        ...editingService,
+                        price: Number(e.target.value),
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -507,18 +584,24 @@ const ServicesAdmin = () => {
                 <Textarea
                   id="edit-description"
                   value={editingService.description}
-                  onChange={(e) => setEditingService({ ...editingService, description: e.target.value })}
+                  onChange={(e) =>
+                    setEditingService({
+                      ...editingService,
+                      description: e.target.value,
+                    })
+                  }
                   rows={2}
                 />
               </div>
 
               <div className="flex gap-3 justify-end">
-                <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setIsEditDialogOpen(false)}
+                >
                   Cancel
                 </Button>
-                <Button onClick={handleUpdateService}>
-                  Update Service
-                </Button>
+                <Button onClick={handleUpdateService}>Update Service</Button>
               </div>
             </div>
           )}

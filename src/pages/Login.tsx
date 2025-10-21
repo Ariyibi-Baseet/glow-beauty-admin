@@ -15,42 +15,26 @@ import { toast } from "sonner";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-const ForgotPassword = () => {
+const Login = () => {
   const [email, setEmail] = useState("");
-  const { forgotPassword } = useAuth();
+  const [password, setPassword] = useState("");
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!email) {
-      toast.error("Please enter your email");
-      return;
-    }
+    try {
+      const result = await login(email, password);
 
-    const result = await forgotPassword(email);
-    if (result.success) {
-      toast.success(result.message);
-      try {
-        const urlObj = new URL(result.url);
-        const token = urlObj.searchParams.get("token");
-
-        if (token) {
-          // Navigate within app (recommended)
-          setTimeout(() => navigate(`/reset-password?token=${token}`), 3000);
-        } else {
-          // Fallback — go to full URL
-          setTimeout(() => (window.location.href = result.url), 3000);
-        }
-      } catch {
-        // Fallback if URL parsing fails
-        setTimeout(() => (window.location.href = result.url), 3000);
+      if (result) {
+        toast.success(result.message || "Login successful!");
+        setTimeout(() => navigate("/admin"), 2000);
+      } else {
+        toast.error(result.message);
       }
-
-      // console.log("url", result.url);
-      // setTimeout(() => navigate("/reset-password"), 4000);
-    } else {
-      toast.error(result.message);
+    } catch (error: any) {
+      toast.error(error.message || "An unexpected error occurred.");
     }
   };
 
@@ -60,9 +44,9 @@ const ForgotPassword = () => {
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader>
-            <CardTitle>Forgot Password</CardTitle>
+            <CardTitle>Login</CardTitle>
             <CardDescription>
-              Enter the email address associated with your account
+              Enter your credentials to access your account
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -78,7 +62,7 @@ const ForgotPassword = () => {
                   required
                 />
               </div>
-              {/* <div className="space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
@@ -88,16 +72,23 @@ const ForgotPassword = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
-              </div> */}
+              </div>
               <Button type="submit" className="w-full">
-                Get Reset Link
+                Login
               </Button>
-              {/* <p className="text-sm text-center text-muted-foreground">
+              <p className="text-sm text-center text-muted-foreground">
                 Don't have an account?{" "}
                 <Link to="/signup" className="text-primary hover:underline">
                   Sign up
                 </Link>
-              </p> */}
+                <br />
+                <Link
+                  to="/forgot-password"
+                  className="text-primary hover:underline"
+                >
+                  Forgot Password?
+                </Link>
+              </p>
             </form>
           </CardContent>
         </Card>
@@ -107,4 +98,4 @@ const ForgotPassword = () => {
   );
 };
 
-export default ForgotPassword;
+export default Login;
